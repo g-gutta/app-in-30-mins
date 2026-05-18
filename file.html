@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Birthday Bash Card Helper — Birthday Bonanza!</title>
+  <style>
+    :root{
+      --bg1: #fff7f3;
+      --bg2: #f0fff8;
+      --card: #ffffff;
+      --accent1: #ff6b8a;
+      --accent2: #ffd36b;
+      --accent3: #6be6c8;
+      --text: #1f2937;
+      --paper: #fffaf6;
+    }
+
+    html,body{height:100%;margin:0}
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(135deg,var(--bg1),var(--bg2));
+      color: var(--text);
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Fun page title at the very top */
+    .page-header {
+      max-width: 1100px;
+      width: 100%;
+      margin-bottom: 16px;
+      display:flex;
+      align-items:center;
+      gap:16px;
+      justify-content: space-between;
+    }
+    .page-title {
+      font-size: 1.6rem;
+      font-weight: 900;
+      line-height: 1;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2), var(--accent3));
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.6px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .page-sub {
+      color:#59626b;
+      font-size:0.95rem;
+    }
+
+    /* main container */
+    .container {
+      max-width: 1100px;
+      width: 100%;
+      background: linear-gradient(180deg,var(--card), #fffbff 60%);
+      border-radius: 14px;
+      box-shadow: 0 14px 40px rgba(30,30,60,0.09);
+      padding: 20px;
+      border: 1px solid rgba(0,0,0,0.04);
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* Left (form) */
+    .left {
+      padding-right: 6px;
+    }
+
+    .header {
+      display:flex;
+      gap:12px;
+      align-items:center;
+      margin-bottom: 10px;
+    }
+
+    .title-badge {
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255,107,138,0.12), rgba(255,211,107,0.08));
+      border: 1px solid rgba(255,107,138,0.12);
+      font-weight:700;
+      color: var(--accent1);
+      font-size: 0.95rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      line-height: 1;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2), var(--accent3));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    p.lead { margin: 6px 0 12px 0; color: #445; }
+
+    form {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: 1fr 110px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    label { display: block; font-size: 0.9rem; color: #444; margin-bottom: 4px; }
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #e6eef4;
+      border-radius: 10px;
+      font-size: 1rem;
+      background: linear-gradient(180deg,#fff,#fcfdff);
+    }
+
+    .full-row { grid-column: 1 / -1; display:flex; gap:8px; align-items:center; }
+    button {
+      background: linear-gradient(180deg,var(--accent1), #e14a6a);
+      color: white;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(225,74,106,0.14);
+    }
+    button.secondary {
+      background: linear-gradient(180deg,#fff,#f8fbff);
+      color: #334;
+      border: 1px solid #e6eef9;
+      font-weight:700;
+    }
+
+    .hint { color:#6b7280; display:block; margin-top:8px; font-size:0.92rem; }
+
+    .error { color: #b00020; font-size: 0.9rem; margin-top:8px; }
+
+    .results { margin-top: 12px; display: grid; gap: 10px; }
+
+    /* Right (card preview) */
+    .preview-wrap {
+      display:flex;
+      gap: 12px;
+      align-items: flex-start;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+    /* The card itself */
+    .card {
+      width: 540px;
+      max-width: 100%;
+      background: linear-gradient(180deg,var(--paper), #fffaf1);
+      border-radius: 8px;
+      padding: 24px 26px;
+      box-shadow: 0 18px 40px rgba(20,30,60,0.08);
+      border: 1px solid rgba(200,180,170,0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.03), rgba(0,0,0,0.0));
+      transform: translateX(-1px);
+      pointer-events: none;
+    }
+
+    .card-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .inside-left, .inside-right {
+      min-height: 220px;
+      background: transparent;
+      padding: 12px;
+      display:flex;
+      flex-direction:column;
+      justify-content:flex-start;
+    }
+
+    .inside-left {
+      border-right: 1px dashed rgba(120,120,140,0.06);
+      align-items:flex-start;
+    }
+
+    .doodle {
+      font-size: 1.5rem;
+      color: rgba(255,107,138,0.96);
+      margin-bottom: 8px;
+    }
+    .left-note {
+      color:#555;
+      font-size: 0.98rem;
+      line-height: 1.4;
+    }
+
+    .greeting {
+      color: var(--accent1);
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+
+    .card-message {
+      color:#222;
+      font-size: 1.05rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      padding-bottom: 12px;
+      min-height: 110px;
+    }
+
+    .signature {
+      margin-top: 12px;
+      display:flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .from {
+      color:#6b7280;
+      font-weight:700;
+      font-size:0.95rem;
+    }
+
+    .preview-controls {
+      margin-top: 12px;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:flex-end;
+    }
+    .control-btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: linear-gradient(180deg,#fff6e9,#fff0d6);
+      color: #8a4b07;
+      border: 1px solid rgba(255,211,107,0.45);
+      cursor: pointer;
+      font-weight:700;
+      box-shadow: 0 6px 10px rgba(255,211,107,0.06);
+    }
+
+    /* Stack of previous cards */
+    .stack-wrap {
+      margin-top: 18px;
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      flex-direction:column;
+      width:100%;
+    }
+
+    .stack-controls {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:8px;
+      margin-bottom: 6px;
+    }
+
+    .stack {
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      max-height: 360px;
+      overflow:auto;
+      padding-right:6px;
+    }
+
+    /* group for each generation (three small cards) */
+    .stack-group {
+      display:flex;
+      gap:10px;
+      flex-direction: column; /* stacked vertically for compactness */
+      padding:8px;
+      border-radius:10px;
+      background: linear-gradient(180deg,#fff,#fffefc);
+      border: 1px solid rgba(220,220,220,0.6);
+    }
+
+    .mini-card {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      padding:10px;
+      border-radius:10px;
+      background: linear-gradient(180deg,#fff,#fff9fb);
+      border: 1px solid rgba(240,235,240,0.7);
+    }
+    .mini-text {
+      font-size:0.95rem;
+      color:#222;
+      flex:1;
+      white-space:pre-wrap;
+      line-height:1.3;
+    }
+    .mini-meta {
+      margin-left:10px;
+      color:#7b8791;
+      font-size:0.82rem;
+      text-align:right;
+      min-width:72px;
+    }
+    .mini-actions button {
+      padding:6px 8px;
+      border-radius:8px;
+      background:#fff;
+      border:1px solid rgba(200,200,200,0.7);
+      cursor:pointer;
+      font-weight:700;
+    }
+
+    /* Responsive: stack columns on narrow screens */
+    @media (max-width:980px){
+      .container { grid-template-columns: 1fr; }
+      .card { width: 100%; }
+      .left { order: 1 }
+      .preview-wrap { order: 2; margin-top: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-header">
+    <div>
+      <div class="page-title">🎂 Birthday Bonanza — Card Writer!</div>
+      <div class="page-sub">Make a funny birthday message and save a history of previous cards below.</div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <div style="color:#59626b;font-size:0.95rem">Tip: New sets are added to the top of the stack below.</div>
+    </div>
+  </div>
+
+  <div class="container" role="main">
+    <div class="left">
+      <div class="header" aria-hidden="false">
+        <div class="title-badge" aria-hidden="true">🎉 PARTY MODE</div>
+        <div>
+          <h1>Birthday Bash Card Helper</h1>
+          <p class="lead">Enter details and preview the message inside a card on the right.</p>
+        </div>
+      </div>
+
+      <form id="cardForm" autocomplete="off">
+        <div style="grid-column:1 / span 1">
+          <label for="name">Name</label>
+          <input id="name" name="name" type="text" placeholder="Alex" />
+        </div>
+
+        <div style="grid-column:2 / span 1">
+          <label for="age">Age</label>
+          <input id="age" name="age" type="number" placeholder="29" min="0" />
+        </div>
+
+        <div class="full-row">
+          <div style="flex:1">
+            <label for="hobby">Hobby</label>
+            <input id="hobby" name="hobby" type="text" placeholder="gardening, gaming, knitting..." />
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <label style="visibility:hidden">Generate</label>
+            <button id="generate">Generate</button>
+          </div>
+        </div>
+
+        <div class="full-row" style="margin-top:6px">
+          <button id="generateMore" type="button" class="secondary">Generate 3 More</button>
+          <div style="flex:1"></div>
+        </div>
+
+        <div id="error" class="error" aria-live="polite"></div>
+        <small class="hint">Tip: Be specific with the hobby (e.g. "surfing", "baking") for better jokes.</small>
+      </form>
+
+      <div class="results">
+        <div id="suggestions" class="suggestion-list" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="preview-wrap" aria-hidden="false">
+      <div class="card" role="region" aria-label="Card preview">
+        <div class="card-inner">
+          <div class="inside-left" aria-hidden="true">
+            <div class="doodle">🎈 🎁</div>
+            <div class="left-note">
+              A little space for a personal doodle, sticker, or hand-written note. The right page shows the message that will go inside the card.
+            </div>
+          </div>
+
+          <div class="inside-right">
+            <div class="greeting" id="previewTitle">Happy Birthday!</div>
+            <div id="cardMessage" class="card-message">Enter a name, age, and hobby, then click Generate to see a funny message here.</div>
+
+            <div class="signature">
+              <div class="from" id="previewFrom">— From your friend</div>
+              <div id="previewMeta" style="color:#9aa6b2; font-size:0.85rem">Card preview</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-controls">
+          <button id="prevBtn" class="control-btn" type="button">&larr; Prev</button>
+          <button id="copyPreview" class="control-btn" type="button">Copy</button>
+          <button id="nextBtn" class="control-btn" type="button">Next &rarr;</button>
+        </div>
+      </div>
+
+      <div class="stack-wrap">
+        <div class="stack-controls">
+          <div style="font-weight:700;color:#38424a">Generated Cards (history)</div>
+          <div style="display:flex;gap:8px">
+            <button id="clearStack" class="control-btn" type="button">Clear History</button>
+          </div>
+        </div>
+
+        <div id="stack" class="stack" aria-live="polite">
+          <!-- generated card groups will be prepended here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Elements
+    const form = document.getElementById('cardForm');
+    const nameInput = document.getElementById('name');
+    const ageInput = document.getElementById('age');
+    const hobbyInput = document.getElementById('hobby');
+    const error = document.getElementById('error');
+    const suggestionsEl = document.getElementById('suggestions');
+
+    const previewTitle = document.getElementById('previewTitle');
+    const cardMessage = document.getElementById('cardMessage');
+    const previewFrom = document.getElementById('previewFrom');
+
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const copyPreview = document.getElementById('copyPreview');
+    const generateBtn = document.getElementById('generate');
+    const generateMoreBtn = document.getElementById('generateMore');
+
+    const stackEl = document.getElementById('stack');
+    const clearStackBtn = document.getElementById('clearStack');
+
+    // Template functions
+    const templates = [
+      (n,a,h) => `Happy ${a}th, ${n}! You're collecting years like they're ${h} badges — too bad there's no level cap. 🎉`,
+      (n,a,h) => `${n}, at ${a} you have the perfect excuse to call your ${h} habit "vintage." Cheers to classic taste! 🥳`,
+      (n,a,h) => `Congrats ${n}! You survived ${a} laps around the sun. Reward yourself with more ${h} — doctor probably recommends it. 😉`,
+      (n,a,h) => `Happy Birthday, ${n}! ${a} looks great on you. Your ${h} game is still stronger than your ability to blow out candles in one breath. 😂`,
+      (n,a,h) => `${n}! On your ${a}th, remember: age is just a number, but your ${h} skills are undeniable. Cake + ${h} = perfect combo. 🎂✨`,
+      (n,a,h) => `To ${n}, the ${h} legend at ${a} years young — keep being awesome and suspiciously good at your hobby. We demand tutorials. 😄`,
+      (n,a,h) => `Happy ${a}th, ${n}! Don't worry about getting older — think of it as leveling up your ${h} perks. Next unlock: "Expert Snack Finder." 🕹️`,
+      (n,a,h) => `${n}, you're ${a} — statistically more experienced at ${h} and even better at making everyone laugh. Keep it up! 😎`,
+      (n,a,h) => `Dear ${n}, as you turn ${a}, your ${h} collection officially qualifies as "legendary." Please accept this card as proof. 🏆`,
+      (n,a,h) => `Age ${a} suits you well, ${n}. If ${h} were a sport, you'd already have an honorary statue. Want it made of cake? 🎂`
+    ];
+
+    // State
+    let currentSuggestions = [];
+    let currentIndex = 0;
+
+    function cleanInput(s) {
+      return (s || '').trim();
+    }
+
+    function validate(name, age, hobby) {
+      error.textContent = '';
+      if (!name) return 'Please enter a name.';
+      if (!age && age !== 0) return 'Please enter an age.';
+      if (Number.isNaN(Number(age)) || Number(age) < 0) return 'Please enter a valid non-negative age.';
+      if (!hobby) return 'Please enter a hobby.';
+      return '';
+    }
+
+    function pickRandomTemplates(count = 3) {
+      const out = [];
+      const used = new Set();
+      const max = templates.length;
+      count = Math.min(count, max);
+      while (out.length < count) {
+        const idx = Math.floor(Math.random() * max);
+        if (!used.has(idx)) {
+          used.add(idx);
+          out.push(templates[idx]);
+        }
+      }
+      return out;
+    }
+
+    function renderSuggestionList(suggestions) {
+      suggestionsEl.innerHTML = '';
+      suggestions.forEach((s, idx) => {
+        const item = document.createElement('div');
+        item.className = 'suggestion-item';
+        item.style.display = 'flex';
+        item.style.justifyContent = 'space-between';
+        item.style.alignItems = 'center';
+        item.style.padding = '8px 10px';
+        item.style.borderRadius = '10px';
+        item.style.cursor = 'pointer';
+
+        const p = document.createElement('p');
+        p.style.margin = '0';
+        p.style.flex = '1';
+        p.textContent = s;
+
+        item.appendChild(p);
+
+        item.addEventListener('click', () => {
+          currentIndex = idx;
+          updatePreview();
+        });
+
+        suggestionsEl.appendChild(item);
+      });
+    }
+
+    function updatePreview() {
+      if (!currentSuggestions || currentSuggestions.length === 0) {
+        previewTitle.textContent = 'Happy Birthday!';
+        cardMessage.textContent = 'Enter a name, age, and hobby, then click Generate to see a funny message here.';
+        previewFrom.textContent = '— From your friend';
+        return;
+      }
+      const name = cleanInput(nameInput.value);
+      const message = currentSuggestions[currentIndex];
+      previewTitle.textContent = `Happy Birthday${name ? ', ' + name : ''}!`;
+      cardMessage.textContent = message;
+      previewFrom.textContent = `— From your friend`;
+
+      Array.from(suggestionsEl.children).forEach((el, i) => {
+        el.style.outline = i === currentIndex ? '2px solid rgba(255,107,138,0.12)' : 'none';
+      });
+    }
+
+    // Create and prepend a group of mini-cards representing this generation
+    function prependStackGroup(messages, metaText) {
+      const group = document.createElement('div');
+      group.className = 'stack-group';
+
+      // Add a small header for the group with time/meta
+      const header = document.createElement('div');
+      header.style.display = 'flex';
+      header.style.justifyContent = 'space-between';
+      header.style.alignItems = 'center';
+      header.style.marginBottom = '6px';
+
+      const title = document.createElement('div');
+      title.style.fontWeight = '700';
+      title.style.color = '#38424a';
+      title.textContent = 'Newly generated cards';
+
+      const meta = document.createElement('div');
+      meta.style.color = '#7b8791';
+      meta.style.fontSize = '0.85rem';
+      meta.textContent = metaText || new Date().toLocaleString();
+
+      header.appendChild(title);
+      header.appendChild(meta);
+      group.appendChild(header);
+
+      messages.forEach((msg) => {
+        const mini = document.createElement('div');
+        mini.className = 'mini-card';
+
+        const text = document.createElement('div');
+        text.className = 'mini-text';
+        text.textContent = msg;
+
+        const right = document.createElement('div');
+        right.style.display = 'flex';
+        right.style.flexDirection = 'column';
+        right.style.alignItems = 'flex-end';
+        right.style.gap = '6px';
+
+        const metaSmall = document.createElement('div');
+        metaSmall.className = 'mini-meta';
+        metaSmall.textContent = 'Preview';
+
+        const actions = document.createElement('div');
+        actions.className = 'mini-actions';
+        actions.style.display = 'flex';
+        actions.style.gap = '6px';
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.textContent = 'Copy';
+        copyBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          try {
+            await navigator.clipboard.writeText(msg);
+            const old = copyBtn.textContent;
+            copyBtn.textContent = 'Copied!';
+            setTimeout(() => copyBtn.textContent = old, 1000);
+          } catch (err) {
+            alert('Unable to copy automatically. Select and copy manually.');
+          }
+        });
+
+        const previewBtn = document.createElement('button');
+        previewBtn.type = 'button';
+        previewBtn.textContent = 'Preview';
+        previewBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          // set main preview to this message
+          currentSuggestions = [msg];
+          currentIndex = 0;
+          renderSuggestionList(currentSuggestions);
+          updatePreview();
+        });
+
+        actions.appendChild(previewBtn);
+        actions.appendChild(copyBtn);
+
+        right.appendChild(metaSmall);
+        right.appendChild(actions);
+
+        mini.appendChild(text);
+        mini.appendChild(right);
+        group.appendChild(mini);
+      });
+
+      // Prepend the group so newest groups are at top
+      if (stackEl.firstChild) {
+        stackEl.insertBefore(group, stackEl.firstChild);
+      } else {
+        stackEl.appendChild(group);
+      }
+    }
+
+    function generateMessages(count = 3) {
+      const name = cleanInput(nameInput.value);
+      const age = cleanInput(ageInput.value);
+      const hobby = cleanInput(hobbyInput.value);
+      const v = validate(name, age, hobby);
+      if (v) {
+        error.textContent = v;
+        suggestionsEl.innerHTML = '';
+        currentSuggestions = [];
+        updatePreview();
+        return;
+      }
+
+      const ageNum = Number(age);
+      const chosen = pickRandomTemplates(count).map(fn => fn(name, ageNum, hobby));
+      currentSuggestions = chosen;
+      currentIndex = 0;
+      renderSuggestionList(chosen);
+      updatePreview();
+
+      // Also prepend these generated messages into the persistent stack
+      prependStackGroup(chosen, 'Just now');
+    }
+
+    async function copyPreviewText() {
+      const text = `${previewTitle.textContent}\n\n${cardMessage.textContent}\n\n${previewFrom.textContent}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        const old = copyPreview.textContent;
+        copyPreview.textContent = 'Copied!';
+        setTimeout(() => copyPreview.textContent = old, 1200);
+      } catch (e) {
+        alert('Unable to copy to clipboard. You can select and copy manually.');
+      }
+    }
+
+    // Clear history
+    clearStackBtn.addEventListener('click', () => {
+      if (!stackEl.children.length) return;
+      if (!confirm('Clear all saved generated cards from the stack?')) return;
+      stackEl.innerHTML = '';
+    });
+
+    // Event wiring
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      generateMessages(3);
+    });
+
+    generateBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      generateMessages(3);
+    });
+
+    generateMoreBtn.addEventListener('click', () => {
+      generateMessages(3);
+    });
+
+    prevBtn.addEventListener('click', () => {
+      if (!currentSuggestions.length) return;
+      currentIndex = (currentIndex - 1 + currentSuggestions.length) % currentSuggestions.length;
+      updatePreview();
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (!currentSuggestions.length) return;
+      currentIndex = (currentIndex + 1) % currentSuggestions.length;
+      updatePreview();
+    });
+
+    copyPreview.addEventListener('click', () => {
+      copyPreviewText();
+    });
+
+    // start empty
+    nameInput.value = '';
+    ageInput.value = '';
+    hobbyInput.value = '';
+    updatePreview();
+  </script>
+</body>
+</html>
